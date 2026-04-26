@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Programmed Love — Coração ♥</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Dancing Script', cursive;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(255,20,147,0.13) 0%, transparent 68%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #heart-container {
+    position: relative;
+    width: 430px;
+    height: 410px;
+    z-index: 1;
+  }
+
+  .word {
+    position: absolute;
+    font-family: 'Dancing Script', cursive;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards, flicker var(--dur, 3s) ease-in-out var(--delay2, 1s) infinite;
+    animation-delay: var(--delay, 0s), calc(var(--delay) + 0.7s);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: var(--op, 1); transform: scale(1); }
+  }
+
+  @keyframes flicker {
+    0%,100% {
+      opacity: var(--op, 1);
+      text-shadow: 0 0 5px var(--gc,#ff69b4), 0 0 12px var(--gc,#ff1493), 0 0 26px rgba(255,20,147,0.45);
+    }
+    42% {
+      opacity: calc(var(--op, 1) * 0.35);
+      text-shadow: 0 0 2px var(--gc,#ff69b4);
+    }
+    48% {
+      opacity: var(--op, 1);
+      text-shadow: 0 0 9px var(--gc,#ff69b4), 0 0 20px var(--gc,#ff1493), 0 0 40px rgba(255,20,147,0.6);
+    }
+    75% {
+      opacity: calc(var(--op, 1) * 0.6);
+    }
+  }
+</style>
+</head>
+<body>
+<div id="heart-container"></div>
+
+<script>
+// Parametric heart: x=16sin³t, y=-(13cos-5cos2-2cos3-cos4)
+function heartXY(t) {
+  return {
+    x: 16 * Math.pow(Math.sin(t), 3),
+    y: -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t))
+  };
+}
+
+const S = 12.8, CX = 215, CY = 200;
+const pts = [];
+
+// Outline — bright pink
+for (let i = 0; i < 220; i++) {
+  const t = (i/220)*2*Math.PI;
+  const p = heartXY(t);
+  pts.push({ x: CX+p.x*S, y: CY+p.y*S, outline:true, op:1.0, sz:13.5, col:'#ff69b4', gc:'#ff1493' });
+}
+
+// Inner fill layers — softer
+const layers = [
+  { r:0.85, steps:170, op:0.75, sz:12, col:'#ff80c0', gc:'#ff1493' },
+  { r:0.68, steps:140, op:0.60, sz:11, col:'#ffaacc', gc:'#ff69b4' },
+  { r:0.50, steps:110, op:0.48, sz:10.5, col:'#ffb6d9', gc:'#ff69b4' },
+  { r:0.33, steps: 75, op:0.38, sz:10, col:'#ffc8e2', gc:'#ff69b4' },
+  { r:0.18, steps: 40, op:0.30, sz:9.5, col:'#ffd6eb', gc:'#ffb6d9' },
+];
+
+layers.forEach(({ r, steps, op, sz, col, gc }) => {
+  for (let i = 0; i < steps; i++) {
+    const t = (i/steps)*2*Math.PI;
+    const p = heartXY(t);
+    pts.push({ x: CX+p.x*S*r, y: CY+p.y*S*r, outline:false, op, sz, col, gc });
+  }
+});
+
+// Shuffle for staggered animation
+pts.sort(() => Math.random() - 0.5);
+
+const container = document.getElementById('heart-container');
+
+pts.forEach((pt, i) => {
+  const el = document.createElement('span');
+  el.className = 'word';
+  el.textContent = 'I love you';
+
+  const delay  = (i / pts.length) * 2.5;
+  const dur    = 2.8 + Math.random() * 3.5;
+  const delay2 = Math.random() * 2.5;
+  const jx     = (Math.random() - 0.5) * 4;
+  const jy     = (Math.random() - 0.5) * 3;
+
+  el.style.cssText = `
+    left: ${(pt.x - 38 + jx).toFixed(1)}px;
+    top:  ${(pt.y - 8  + jy).toFixed(1)}px;
+    font-size: ${(pt.sz + (Math.random()-0.5)*1.5).toFixed(1)}px;
+    color: ${pt.col};
+    --gc: ${pt.gc};
+    --op: ${pt.op};
+    --delay:  ${delay.toFixed(2)}s;
+    --dur:    ${dur.toFixed(2)}s;
+    --delay2: ${delay2.toFixed(2)}s;
+    text-shadow: 0 0 5px ${pt.gc}, 0 0 12px ${pt.gc}, 0 0 26px rgba(255,20,147,0.4);
+  `;
+
+  container.appendChild(el);
+});
+</script>
+</body>
+</html>
